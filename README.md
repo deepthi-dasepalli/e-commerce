@@ -14,6 +14,7 @@ e-commerce/
 ├── package.json        # Node.js dependencies and commands
 ├── .env.example        # Example local configuration
 ├── .gitignore          # Keeps local secrets and packages out of Git
+├── .gitattributes      # Keeps MySQL startup script line endings compatible
 └── public/
     ├── index.html      # Store pages
     ├── styles.css      # Responsive styling
