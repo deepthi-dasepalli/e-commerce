@@ -1,0 +1,181 @@
+x-redash-service: &redash-service
+  image: redash/redash:26.9.0
+  environment:
+    REDASH_DATABASE_URL: postgresql://redash:${REDASH_POSTGRES_PASSWORD:-redash_local_postgres_password}@redash-postgres/redash
+    REDASH_REDIS_URL: redis://redis:6379/1
+    REDASH_SECRET_KEY: ${REDASH_SECRET_KEY:-local_redash_secret_change_before_deploying}
+    REDASH_COOKIE_SECRET: ${REDASH_COOKIE_SECRET:-local_redash_cookie_change_before_deploying}
+    REDASH_HOST: http://localhost:5000
+  depends_on:
+    redash-postgres:
+      condition: service_healthy
+    redis:
+      condition: service_healthy
+  restart: unless-stopped
+
+services:
+  app:
+    build: .
+    ports:
+      - "3000:3000"
+    environment:
+      PORT: 3000
+      DB_HOST: mysql
+      DB_USER: ${MYSQL_APP_USER:-shopease}
+      DB_PASSWORD: ${MYSQL_APP_PASSWORD:-shopease_local_password}
+      DB_NAME: beginner_ecommerce
+      JWT_SECRET: ${JWT_SECRET:-local_compose_jwt_secret_change_before_deploying}
+      REDIS_URL: redis://redis:6379/0
+      RABBITMQ_URL: amqp://${RABBITMQ_USER:-shopease}:${RABBITMQ_PASSWORD:-shopease_local_rabbit_password}@rabbitmq:5672
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    restart: unless-stopped
+
+  order-worker:
+    build: .
+    command: ["npm", "run", "worker"]
+    environment:
+      RABBITMQ_URL: amqp://${RABBITMQ_USER:-shopease}:${RABBITMQ_PASSWORD:-shopease_local_rabbit_password}@rabbitmq:5672
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    restart: unless-stopped
+
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: beginner_ecommerce
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-local_mysql_root_password}
+      MYSQL_USER: ${MYSQL_APP_USER:-shopease}
+      MYSQL_PASSWORD: ${MYSQL_APP_PASSWORD:-shopease_local_password}
+      REDASH_MYSQL_PASSWORD: ${REDASH_MYSQL_PASSWORD:-redash_local_readonly_password}
+    ports:
+      - "127.0.0.1:3307:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - ./database.sql:/docker-entrypoint-initdb.d/001-database.sql:ro
+      - ./docker/mysql-init/02-redash-reader.sh:/docker-entrypoint-initdb.d/002-redash-reader.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -uroot -p$$MYSQL_ROOT_PASSWORD --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+  rabbitmq:
+    image: rabbitmq:4-management
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:-shopease}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:-shopease_local_rabbit_password}
+    ports:
+      - "127.0.0.1:5672:5672"
+      - "127.0.0.1:15672:15672"
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+    restart: unless-stopped
+
+  redash-postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: redash
+      POSTGRES_PASSWORD: ${REDASH_POSTGRES_PASSWORD:-redash_local_postgres_password}
+      POSTGRES_DB: redash
+    volumes:
+      - redash-postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U redash -d redash"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+    restart: unless-stopped
+
+  redash-server:
+    <<: *redash-service
+    command: server
+    ports:
+      - "5000:5000"
+    environment:
+      REDASH_DATABASE_URL: postgresql://redash:${REDASH_POSTGRES_PASSWORD:-redash_local_postgres_password}@redash-postgres/redash
+      REDASH_REDIS_URL: redis://redis:6379/1
+      REDASH_SECRET_KEY: ${REDASH_SECRET_KEY:-local_redash_secret_change_before_deploying}
+      REDASH_COOKIE_SECRET: ${REDASH_COOKIE_SECRET:-local_redash_cookie_change_before_deploying}
+      REDASH_HOST: http://localhost:5000
+    depends_on:
+      redash-postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+
+  redash-scheduler:
+    <<: *redash-service
+    command: scheduler
+    depends_on:
+      redash-server:
+        condition: service_started
+
+  redash-scheduled-worker:
+    <<: *redash-service
+    command: worker
+    environment:
+      REDASH_DATABASE_URL: postgresql://redash:${REDASH_POSTGRES_PASSWORD:-redash_local_postgres_password}@redash-postgres/redash
+      REDASH_REDIS_URL: redis://redis:6379/1
+      REDASH_SECRET_KEY: ${REDASH_SECRET_KEY:-local_redash_secret_change_before_deploying}
+      REDASH_COOKIE_SECRET: ${REDASH_COOKIE_SECRET:-local_redash_cookie_change_before_deploying}
+      REDASH_HOST: http://localhost:5000
+      QUEUES: scheduled_queries,schemas
+      WORKERS_COUNT: 1
+    depends_on:
+      redash-server:
+        condition: service_started
+
+  redash-adhoc-worker:
+    <<: *redash-service
+    command: worker
+    environment:
+      REDASH_DATABASE_URL: postgresql://redash:${REDASH_POSTGRES_PASSWORD:-redash_local_postgres_password}@redash-postgres/redash
+      REDASH_REDIS_URL: redis://redis:6379/1
+      REDASH_SECRET_KEY: ${REDASH_SECRET_KEY:-local_redash_secret_change_before_deploying}
+      REDASH_COOKIE_SECRET: ${REDASH_COOKIE_SECRET:-local_redash_cookie_change_before_deploying}
+      REDASH_HOST: http://localhost:5000
+      QUEUES: queries
+      WORKERS_COUNT: 2
+    depends_on:
+      redash-server:
+        condition: service_started
+
+  redash-worker:
+    <<: *redash-service
+    command: worker
+    environment:
+      REDASH_DATABASE_URL: postgresql://redash:${REDASH_POSTGRES_PASSWORD:-redash_local_postgres_password}@redash-postgres/redash
+      REDASH_REDIS_URL: redis://redis:6379/1
+      REDASH_SECRET_KEY: ${REDASH_SECRET_KEY:-local_redash_secret_change_before_deploying}
+      REDASH_COOKIE_SECRET: ${REDASH_COOKIE_SECRET:-local_redash_cookie_change_before_deploying}
+      REDASH_HOST: http://localhost:5000
+      QUEUES: periodic,emails,default
+      WORKERS_COUNT: 1
+    depends_on:
+      redash-server:
+        condition: service_started
+
+volumes:
+  mysql-data:
+  redash-postgres-data:

@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f6f5f1">
+  <title>ShopEase — thoughtful finds for everyday life</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <div class="announcement">A little something for your everyday <span>✦</span> Free shipping on orders over $75</div>
+  <header class="site-header">
+    <a class="brand" href="#" data-view="home" aria-label="ShopEase home"><span class="brand-mark">s.</span> shopease</a>
+    <nav class="main-nav" aria-label="Main navigation">
+      <a href="#shop" data-view="home">Shop</a>
+      <a href="#story" data-view="home">Our story</a>
+    </nav>
+    <div class="header-actions">
+      <span id="welcome-message" class="welcome-message"></span>
+      <button id="account-button" class="icon-button" aria-label="Account">♙</button>
+      <button id="cart-button" class="icon-button cart-button" aria-label="Shopping cart">Bag <span id="cart-count">0</span></button>
+      <button id="logout-button" class="text-button hidden">Log out</button>
+    </div>
+  </header>
+
+  <main>
+    <section id="home-view" class="view">
+      <section class="hero">
+        <div class="hero-copy">
+          <p class="eyebrow"><span class="eyebrow-line"></span> GOOD THINGS, WELL CHOSEN</p>
+          <h1>Make room for<br>the <em>everyday</em> good.</h1>
+          <p class="hero-description">Thoughtful essentials for the little moments that make a day yours.</p>
+          <a class="button button-dark" href="#shop">Find your new favorite <span>↗</span></a>
+          <div class="hero-note"><span class="avatar-stack"><i>J</i><i>A</i><i>M</i></span><span>Loved by 2,000+ happy customers</span></div>
+        </div>
+        <div class="hero-image">
+          <img src="https://images.unsplash.com/photo-1490312278390-ab64016e0aa9?auto=format&fit=crop&w=1300&q=90" alt="A carefully curated selection of everyday products">
+          <div class="image-sticker"><span>THE GOOD<br>STUFF,</span><strong>daily.</strong><span>EST. 2024</span></div>
+          <div class="image-caption">A little more joy in the everyday <span>✳</span></div>
+        </div>
+      </section>
+
+      <section id="shop" class="shop-section">
+        <div class="section-heading">
+          <div><p class="eyebrow">A FEW OF OUR FAVORITES</p><h2>Everyday, elevated.</h2></div>
+          <p>Good design. Useful things.<br>Nothing you don't need.</p>
+        </div>
+        <div id="product-grid" class="product-grid" aria-live="polite"></div>
+      </section>
+
+      <section id="story" class="story-banner">
+        <span class="story-star">✳</span><p>A good day is made of good little things.</p><span>Shop mindfully. Live happily.</span>
+      </section>
+    </section>
+
+    <section id="cart-view" class="view page-view hidden">
+      <div class="page-heading"><p class="eyebrow">YOUR LITTLE COLLECTION</p><h1>Your bag<span class="heading-dot">.</span></h1></div>
+      <div id="cart-content"></div>
+    </section>
+
+    <section id="checkout-view" class="view page-view hidden">
+      <div class="page-heading"><p class="eyebrow">ALMOST YOURS</p><h1>Checkout<span class="heading-dot">.</span></h1></div>
+      <div id="checkout-content"></div>
+    </section>
+
+    <section id="account-view" class="view page-view hidden">
+      <div class="page-heading"><p class="eyebrow">NICE TO MEET YOU</p><h1>Your account<span class="heading-dot">.</span></h1></div>
+      <div id="account-content"></div>
+    </section>
+
+    <section id="admin-view" class="view page-view hidden">
+      <div class="page-heading"><p class="eyebrow">THE SHOPKEEPER'S CORNER</p><h1>Manage products<span class="heading-dot">.</span></h1></div>
+      <div id="admin-content"></div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <a class="brand footer-brand" href="#" data-view="home"><span class="brand-mark">s.</span> shopease</a>
+    <p>Little things. A little more lovely.</p>
+    <span>© 2026 ShopEase. Made for everyday living.</span>
+  </footer>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
