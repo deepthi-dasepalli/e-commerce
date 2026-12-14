@@ -78,6 +78,8 @@ npm start
 
 Redis and RabbitMQ features require those services to be running locally. Set `REDIS_URL` and `RABBITMQ_URL` in `.env` if they are not using the default local addresses. Start the order consumer in a second terminal with `npm run worker`. Without Redis the product API falls back to MySQL; if RabbitMQ is unavailable, orders are still saved and the page reports that background processing could not be queued.
 
+The Docker Compose app enables MySQL public-key retrieval only for the local Docker-network connection, which the MySQL 8.4 container's default authentication requires. Do not enable this option for a remote MySQL server; use TLS and normal certificate validation there.
+
 For development with automatic server restarts, run `npm run dev` (Node.js 18.11 or newer).
 
 ## Create an administrator

@@ -24,6 +24,7 @@ services:
       DB_USER: ${MYSQL_APP_USER:-shopease}
       DB_PASSWORD: ${MYSQL_APP_PASSWORD:-shopease_local_password}
       DB_NAME: beginner_ecommerce
+      DB_ALLOW_PUBLIC_KEY_RETRIEVAL: "true"
       JWT_SECRET: ${JWT_SECRET:-local_compose_jwt_secret_change_before_deploying}
       REDIS_URL: redis://redis:6379/0
       RABBITMQ_URL: amqp://${RABBITMQ_USER:-shopease}:${RABBITMQ_PASSWORD:-shopease_local_rabbit_password}@rabbitmq:5672
